@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greater Gator — Numbers 0–10</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px;min-height:100vh;background:linear-gradient(145deg,#e4f8ff,#efffe9 50%,#fff1d8);font-family:"Trebuchet MS",Arial,sans-serif;color:#24455b}
+.app{width:min(1050px,100%);margin:auto}header{text-align:center;margin-bottom:13px}h1{margin:0;color:#287b55;font-size:clamp(2rem,5vw,3.2rem)}header p{margin:4px 0;font-weight:800}
+.panel{background:#ffffffed;border:3px solid #d3ead4;border-radius:25px;padding:clamp(15px,3vw,28px);box-shadow:0 9px 25px #36684a20}
+.home{text-align:center}
+.gator-logo{width:270px;height:175px;margin:0 auto 8px;animation:float 2s ease-in-out infinite}
+.gator-art{display:block;width:100%;height:100%;overflow:visible}
+@keyframes float{50%{transform:translateY(-5px)}}
+h2{color:#287b55}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0}
+.mode{padding:16px 12px;border:3px solid #d8e9d7;border-radius:19px;background:#f4fff0;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:185px}.mode:nth-child(2){background:#f1f9ff}.mode:nth-child(3){background:#fff8e8}
+.mode .icon{font-size:2.2rem}.mode strong{font-size:1.12rem}.mode p{margin:0;color:#60798a;font-weight:700;line-height:1.35}
+button{font:inherit;font-weight:1000;cursor:pointer}.mode button,.nav{border:0;border-radius:13px;background:#ffe17a;color:#574818;padding:10px 16px;box-shadow:0 3px 0 #dec45c;margin-top:auto}
+.instructions{margin-top:14px;padding:13px 16px;border-radius:15px;background:#f1f8f3;font-weight:800;line-height:1.5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.stat{background:#f3faf4;border:2px solid #d8ead9;border-radius:13px;padding:8px 12px;font-weight:1000}
+.bar{height:12px;margin:12px 0 18px;background:#e7f0e9;border-radius:20px;overflow:hidden}.bar div{height:100%;width:0;background:linear-gradient(90deg,#8bd66a,#54b6a3);transition:width .2s}
+.ask{text-align:center;font-size:clamp(1.4rem,3.6vw,2.15rem);font-weight:1000}.focus{color:#16845c}.help{text-align:center;color:#658092;font-weight:800;margin-top:5px}
+.choices{display:grid;grid-template-columns:1fr 240px 1fr;align-items:center;gap:12px;max-width:920px;margin:22px auto 16px}
+.number{min-height:170px;border:4px solid #cfe5ec;border-radius:22px;background:linear-gradient(#fff,#effaff);box-shadow:0 6px 0 #d7e8ed;color:#24455b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .12s,border-color .12s}
+.number:hover:not(:disabled){transform:translateY(-4px);border-color:#80c9dc}.number:focus-visible,.nav:focus-visible{outline:4px solid #ffc94d;outline-offset:3px}
+.number .digit{font-size:clamp(4rem,9vw,6rem);line-height:1}.number .label{font-size:.9rem;color:#7893a2}
+.number.correct{background:#efffee;border-color:#65bf69}.number.dim{opacity:.48}.number.wrong{animation:shake .25s;border-color:#eaa99a;background:#fff3f0}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.gator-small{position:relative;width:240px;height:165px;margin:auto;transform:scaleX(1);transform-origin:center;transition:transform .42s ease}
+.gator-small.face-left{transform:scaleX(-1)}
+.gator-small.chomp .gator-art{animation:chomp .48s ease 2;transform-origin:center}
+.gator-small.chomp .lower-jaw{animation:jawBite .48s ease 2}
+@keyframes chomp{35%{transform:scaleY(.94)}70%{transform:scaleY(1.04)}}
+@keyframes jawBite{0%,100%{transform:translateY(0)}45%{transform:translateY(-5px)}75%{transform:translateY(2px)}}
+.feedback{min-height:66px;padding:12px 15px;border-radius:16px;background:#f1f7f4;color:#496a7a;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(1rem,2vw,1.17rem);font-weight:1000;line-height:1.4}
+.feedback.good{background:#edfff0;color:#287448}.feedback.try{background:#fff5e9;color:#895f27}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:15px}.nav{background:#eff5f8;color:#466579;box-shadow:0 4px 0 #d4e2e8}.nav:disabled{opacity:.4;cursor:not-allowed}
+.finish{text-align:center;padding:20px}.finish .big{font-size:4rem}.finish h2{font-size:2rem;margin:8px}
+.hidden{display:none!important}
+@media(max-width:700px){body{padding:8px}.modes{grid-template-columns:1fr;gap:9px}.mode{min-height:0}.choices{grid-template-columns:1fr 128px 1fr;gap:6px}.number{min-height:130px;border-radius:16px}.number .digit{font-size:clamp(3rem,12vw,4.4rem)}.gator-small{width:136px;height:105px}.panel{border-radius:19px;padding:13px}}
+</style></head><body><div class="app">
+<header><h1>🐊 Greater Gator!</h1><p>Let's compare numbers from 5 to 20!</p></header>
+<main class="panel" id="home"><div class="home">
+<div class="gator-logo" aria-hidden="true"><svg class="gator-art" viewBox="0 0 260 175" role="img" aria-label="A smiling green alligator with a long open mouth and white teeth">
+<defs>
+ <linearGradient id="gatorGreen" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#a5e879"/><stop offset="1" stop-color="#68c34f"/></linearGradient>
+ <linearGradient id="jawGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4ee80"/><stop offset="1" stop-color="#74c954"/></linearGradient>
+</defs>
+<path d="M42 126 L218 92 Q248 90 252 108 Q257 135 226 148 L68 171 Q37 176 21 151 Q12 132 42 126Z" fill="url(#jawGreen)" stroke="#378847" stroke-width="5" stroke-linejoin="round"/>
+<path d="M24 48 Q18 20 47 13 Q60 10 76 20 L221 73 Q248 82 250 98 Q249 111 228 111 L46 78 Q28 74 24 59Z" fill="url(#gatorGreen)" stroke="#378847" stroke-width="5" stroke-linejoin="round"/>
+<path d="M35 73 L241 99 L43 129 Q18 125 18 103 Q18 82 35 73Z" fill="#352c2b" stroke="#2b593a" stroke-width="2"/>
+<g fill="#fffefa" stroke="#28434a" stroke-width="2.4" stroke-linejoin="round">
+ <path d="M41 74 L63 78 L54 109Z"/><path d="M78 79 L100 84 L90 112Z"/>
+ <path d="M115 84 L137 89 L126 116Z"/><path d="M152 89 L174 94 L162 119Z"/>
+ <path d="M188 94 L209 98 L198 116Z"/>
+</g>
+<g class="lower-jaw" fill="#fffefa" stroke="#28434a" stroke-width="2.4" stroke-linejoin="round">
+ <path d="M51 131 L73 125 L63 101Z"/><path d="M88 124 L110 118 L99 98Z"/>
+ <path d="M125 117 L147 112 L135 95Z"/><path d="M162 110 L184 106 L171 94Z"/>
+ <path d="M198 104 L218 101 L205 94Z"/>
+</g>
+<g stroke="#2c633d" stroke-width="4"><ellipse cx="111" cy="35" rx="30" ry="34" fill="#fff"/><ellipse cx="164" cy="54" rx="31" ry="34" fill="#fff"/></g>
+<g fill="#192d35"><ellipse cx="119" cy="38" rx="13" ry="16"/><ellipse cx="173" cy="57" rx="13" ry="16"/></g>
+<g fill="#fff"><circle cx="123" cy="31" r="4.5"/><circle cx="177" cy="50" r="4.5"/></g>
+<ellipse cx="216" cy="75" rx="4" ry="3" fill="#398447"/><ellipse cx="229" cy="79" rx="4" ry="3" fill="#398447"/>
+<ellipse cx="45" cy="13" rx="8" ry="6" fill="#7dd45a" stroke="#378847" stroke-width="3"/><ellipse cx="61" cy="15" rx="8" ry="6" fill="#7dd45a" stroke="#378847" stroke-width="3"/>
+</svg></div>
+<h2>Hi! I'm Greater Gator!</h2><p><strong>Choose a mode to play 20 questions.</strong></p>
+<div class="modes">
+<section class="mode"><div class="icon">🐊⬆️</div><strong>Mode 1: Find Greater</strong><p>Choose the number that is GREATER.</p><button data-mode="greater">Play 20 Questions</button></section>
+<section class="mode"><div class="icon">🐊⬇️</div><strong>Mode 2: Find Less</strong><p>Choose the number that is LESS.</p><button data-mode="less">Play 20 Questions</button></section>
+<section class="mode"><div class="icon">🐊🔀</div><strong>Mode 3: Mix It Up!</strong><p>A shuffled mix of GREATER and LESS questions.</p><button data-mode="mixed">Play 20 Questions</button></section>
+</div>
+<div class="instructions"><strong>How to play:</strong> Look at the two numbers. Read Greater Gator's question and tap the correct number. After each answer, the game shows the complete comparison, such as “8 is greater than 4” or “3 is less than 9.”</div>
+</div></main>
+<main class="panel hidden" id="play">
+<div class="top"><div class="stat" id="modeName">Mode 1: Find Greater</div><div class="stat">Question <span id="qNum">1</span> of 20</div><div class="stat">⭐ <span id="score">0</span></div></div>
+<div class="bar"><div id="fill"></div></div>
+<div class="ask">Which number is <span class="focus" id="direction">GREATER</span>?</div><div class="help">Look carefully, then tap the correct number!</div>
+<div class="choices">
+<button class="number" id="left"><span class="label">NUMBER</span><span class="digit" id="leftNum">4</span></button>
+<div class="gator-small" id="gator"><svg class="gator-art" viewBox="0 0 260 175" role="img" aria-label="A smiling green alligator with a long open mouth and white teeth">
+<defs>
+ <linearGradient id="gatorGreen" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#a5e879"/><stop offset="1" stop-color="#68c34f"/></linearGradient>
+ <linearGradient id="jawGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4ee80"/><stop offset="1" stop-color="#74c954"/></linearGradient>
+</defs>
+<path d="M42 126 L218 92 Q248 90 252 108 Q257 135 226 148 L68 171 Q37 176 21 151 Q12 132 42 126Z" fill="url(#jawGreen)" stroke="#378847" stroke-width="5" stroke-linejoin="round"/>
+<path d="M24 48 Q18 20 47 13 Q60 10 76 20 L221 73 Q248 82 250 98 Q249 111 228 111 L46 78 Q28 74 24 59Z" fill="url(#gatorGreen)" stroke="#378847" stroke-width="5" stroke-linejoin="round"/>
+<path d="M35 73 L241 99 L43 129 Q18 125 18 103 Q18 82 35 73Z" fill="#352c2b" stroke="#2b593a" stroke-width="2"/>
+<g fill="#fffefa" stroke="#28434a" stroke-width="2.4" stroke-linejoin="round">
+ <path d="M41 74 L63 78 L54 109Z"/><path d="M78 79 L100 84 L90 112Z"/>
+ <path d="M115 84 L137 89 L126 116Z"/><path d="M152 89 L174 94 L162 119Z"/>
+ <path d="M188 94 L209 98 L198 116Z"/>
+</g>
+<g class="lower-jaw" fill="#fffefa" stroke="#28434a" stroke-width="2.4" stroke-linejoin="round">
+ <path d="M51 131 L73 125 L63 101Z"/><path d="M88 124 L110 118 L99 98Z"/>
+ <path d="M125 117 L147 112 L135 95Z"/><path d="M162 110 L184 106 L171 94Z"/>
+ <path d="M198 104 L218 101 L205 94Z"/>
+</g>
+<g stroke="#2c633d" stroke-width="4"><ellipse cx="111" cy="35" rx="30" ry="34" fill="#fff"/><ellipse cx="164" cy="54" rx="31" ry="34" fill="#fff"/></g>
+<g fill="#192d35"><ellipse cx="119" cy="38" rx="13" ry="16"/><ellipse cx="173" cy="57" rx="13" ry="16"/></g>
+<g fill="#fff"><circle cx="123" cy="31" r="4.5"/><circle cx="177" cy="50" r="4.5"/></g>
+<ellipse cx="216" cy="75" rx="4" ry="3" fill="#398447"/><ellipse cx="229" cy="79" rx="4" ry="3" fill="#398447"/>
+<ellipse cx="45" cy="13" rx="8" ry="6" fill="#7dd45a" stroke="#378847" stroke-width="3"/><ellipse cx="61" cy="15" rx="8" ry="6" fill="#7dd45a" stroke="#378847" stroke-width="3"/>
+</svg></div>
+<button class="number" id="right"><span class="label">NUMBER</span><span class="digit" id="rightNum">8</span></button>
+</div>
+<div class="feedback" id="feedback" aria-live="polite">I'm ready! Find the number I asked for.</div>
+<div class="actions"><button class="nav" id="homeBtn">↩ Choose a mode</button><button class="nav" id="next" disabled>Next question →</button></div>
+</main></div>
+<script>
+(()=>{
+const TOTAL=20,MIN=5,MAX=20,home=document.getElementById('home'),play=document.getElementById('play');
+let mode='greater',questions=[],index=0,score=0,current=null,answered=false;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function makeQuestions(m){
+ const pairs=[];for(let a=MIN;a<=MAX;a++)for(let b=a+1;b<=MAX;b++)pairs.push([a,b]);
+ const chosen=shuffle(pairs).slice(0,TOTAL);
+ const dirs=m==='greater'?Array(TOTAL).fill('greater'):m==='less'?Array(TOTAL).fill('less'):shuffle([...Array(10).fill('greater'),...Array(10).fill('less')]);
+ return chosen.map(([low,high],i)=>({low,high,direction:dirs[i],swap:Math.random()<.5}));
+}
+function start(m){
+ mode=m;questions=makeQuestions(m);index=0;score=0;home.classList.add('hidden');play.classList.remove('hidden');
+ $('modeName').textContent=m==='greater'?'Mode 1: Find Greater':m==='less'?'Mode 2: Find Less':'Mode 3: Mixed Greater & Less';
+ render();
+}
+function render(){
+ answered=false;current=questions[index];
+ let vals=current.swap?[current.high,current.low]:[current.low,current.high];
+ $('leftNum').textContent=vals[0];$('rightNum').textContent=vals[1];
+ $('direction').textContent=current.direction.toUpperCase();$('qNum').textContent=index+1;$('score').textContent=score;
+ $('fill').style.width=(index/TOTAL*100)+'%';
+ $('feedback').className='feedback';$('feedback').textContent="I'm ready! Find the number I asked for.";
+ $('next').disabled=true;$('next').textContent=index===TOTAL-1?'See my results! →':'Next question →';
+ [$('left'),$('right')].forEach(b=>{b.disabled=false;b.className='number';});$('gator').classList.remove('chomp','face-left');
+}
+const numberWords=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+function speakComparison(){
+ if(!('speechSynthesis' in window))return;
+ const spoken=current.direction==='greater'
+  ? `${numberWords[current.high]} is greater than ${numberWords[current.low]}.`
+  : `${numberWords[current.low]} is less than ${numberWords[current.high]}.`;
+ const utterance=new SpeechSynthesisUtterance(`Chomp, chomp! ${spoken}`);
+ utterance.lang='en-US';utterance.rate=.82;utterance.pitch=1.38;utterance.volume=1;
+ const voices=window.speechSynthesis.getVoices();
+ const friendly=voices.find(v=>/^en-US/i.test(v.lang)&&/(jenny|aria|ava|zira|samantha|karen|susan|female)/i.test(v.name))
+  ||voices.find(v=>/^en-US/i.test(v.lang))
+  ||voices.find(v=>/^en/i.test(v.lang));
+ if(friendly)utterance.voice=friendly;
+ window.speechSynthesis.cancel();
+ window.speechSynthesis.speak(utterance);
+}
+function choose(side){
+ if(answered)return;
+ const button=side==='left'?$ ('left'):$('right');
+ const other=side==='left'?$ ('right'):$('left');
+ const chosen=Number($(side==='left'?'leftNum':'rightNum').textContent);
+ const correct=current.direction==='greater'?current.high:current.low;
+ if(chosen!==correct){
+   button.classList.add('wrong');$('feedback').className='feedback try';
+   $('feedback').textContent=current.direction==='greater'?'Try again! Find the number that is GREATER.':'Try again! Find the number that is LESS.';
+   setTimeout(()=>button.classList.remove('wrong'),400);return;
+ }
+ answered=true;score++;button.classList.add('correct');other.classList.add('dim');$('left').disabled=true;$('right').disabled=true;
+ const higherSide=Number($('leftNum').textContent)===current.high?'left':'right';
+ $('gator').classList.toggle('face-left',higherSide==='right');
+ const sentence=current.direction==='greater'?`${current.high} is greater than ${current.low}!`:`${current.low} is less than ${current.high}!`;
+ $('feedback').className='feedback good';$('feedback').textContent='🎉 Chomp, chomp! '+sentence;
+ $('gator').classList.remove('chomp');void $('gator').offsetWidth;$('gator').classList.add('chomp');
+ speakComparison();
+ $('score').textContent=score;$('fill').style.width=((index+1)/TOTAL*100)+'%';$('next').disabled=false;
+}
+const original=play.innerHTML;
+function showHome(){play.innerHTML=original;bind();play.classList.add('hidden');home.classList.remove('hidden');}
+function bind(){
+ $('left').addEventListener('click',()=>choose('left'));$('right').addEventListener('click',()=>choose('right'));
+ $('next').addEventListener('click',()=>{if(!answered)return;index++;if(index>=TOTAL)finish();else render();});
+ $('homeBtn').addEventListener('click',showHome);
+}
+function finish(){
+ play.innerHTML=`<div class="finish"><div class="big">🐊🎉🌟</div><h2>Great Gator Work!</h2><p>You finished all 20 questions!</p><p>⭐ You answered ${score} out of 20 correctly.</p><div class="actions"><button class="nav" id="replay">↻ Play this mode again</button><button class="nav" id="chooseMode">Choose a different mode</button></div></div>`;
+ $('replay').addEventListener('click',()=>{play.innerHTML=original;bind();start(mode);});
+ $('chooseMode').addEventListener('click',showHome);
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>start(b.dataset.mode)));
+bind();
+})();
+</script></body></html>
