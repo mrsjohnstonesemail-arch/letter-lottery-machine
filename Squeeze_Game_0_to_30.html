@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQUEEZE! Number Line Game (0–30)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#e9f7f3,#f2eaff,#fff0e8);font-family:"Trebuchet MS",Arial,sans-serif;color:#30334f;text-align:center}
+main{max-width:1150px;margin:auto;padding:18px}
+h1{font-size:clamp(48px,8vw,78px);color:#57418f;margin:4px 0;letter-spacing:3px}
+.tag{font-size:22px;margin-bottom:16px}
+.panel{background:#ffffffed;border-radius:25px;padding:20px;margin:14px 0;box-shadow:0 7px 22px #57418f20}
+.teacher{background:#f4efff;border:2px solid #c9b8f2;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:14px;padding:12px 16px;font-weight:bold;cursor:pointer;transition:.12s}
+button:hover{filter:brightness(1.05);transform:translateY(-2px)}
+button:disabled{cursor:not-allowed}
+.start{background:#57418f;color:white;font-size:18px}
+.instruction{font-size:clamp(19px,3vw,26px);font-weight:bold;margin:8px 0 18px}
+#line{display:grid;grid-template-columns:repeat(31,minmax(28px,1fr));gap:4px;margin:20px 0 12px;overflow-x:auto;padding:2px 2px 10px}
+.num{min-width:28px;aspect-ratio:1;border:3px solid #b7ded5;background:#f0fbf8;color:#276c62;border-radius:14px;padding:0;font-size:clamp(13px,2.5vw,27px);font-weight:900}
+.num:not(.eliminated):not(:disabled):hover,.num.selected{background:#ffe0d4;border-color:#ed967a}
+.num.eliminated{background:#f0f1f2;border-color:#d5dadd;color:#87929a;text-decoration:line-through;text-decoration-thickness:3px;opacity:.9}
+.key{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#687d8b;font-size:14px}
+.key span{display:flex;align-items:center;gap:6px}
+.swatch{width:18px;height:18px;border:2px solid #b7ded5;border-radius:5px;background:#f0fbf8}
+.cross{background:#eee;position:relative}
+.cross:after{content:"";position:absolute;left:0;right:0;top:7px;border-top:2px solid #87929a;transform:rotate(-25deg)}
+#status{min-height:32px;font-size:20px;font-weight:bold;margin:12px 0}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.actions button{min-width:170px;padding:15px 18px;color:white;font-size:clamp(17px,2.5vw,23px)}
+#greater{background:#388eaa}
+#less{background:#df895d}
+#correct{background:#5baf83}
+.hidden{display:none!important}
+.note{font-size:15px;color:#6a7e8c;margin-top:12px}
+#win{position:fixed;inset:0;z-index:5;background:#30264bed;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px}
+.winbox{position:relative;z-index:2;background:#fffdf7;border:8px solid #f4bd83;border-radius:36px;padding:30px 20px;width:min(850px,96vw);box-shadow:0 15px 50px #0005;animation:pop .55s cubic-bezier(.2,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.big{font-size:clamp(80px,19vw,190px);line-height:1.05;color:#368d75;font-weight:1000}
+.yay{font-size:clamp(40px,8vw,76px);color:#df895d;font-weight:1000}
+.sub{font-size:clamp(22px,4vw,34px);color:#57418f;font-weight:bold}
+.fire{position:absolute;width:95px;height:95px;border-radius:50%;background:repeating-conic-gradient(#f5c66e 0 5deg,transparent 5deg 18deg);mask:radial-gradient(circle,transparent 0 17px,#000 19px 47px,transparent 49px);animation:burst 1.5s ease-out infinite}
+.f1{left:10%;top:15%}.f2{right:10%;top:17%;animation-delay:.4s}.f3{left:14%;bottom:14%;animation-delay:.8s}.f4{right:13%;bottom:13%;animation-delay:1.1s}
+@keyframes burst{0%{transform:scale(.1);opacity:0}25%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+.again{background:#57418f;color:white;font-size:20px;margin-top:18px}
+@media(max-width:650px){main{padding:9px}.panel{padding:12px;border-radius:18px}#line{grid-template-columns:repeat(31,minmax(28px,1fr));gap:3px}.num{border-width:1.5px;border-radius:7px;font-size:15px}.actions button{min-width:130px;flex:1}}
+</style>
+</head>
+<body>
+<main>
+<h1>SQUEEZE!</h1>
+<div class="tag">🎯 Guess the secret number from 0 to 30! 🎯</div>
+<section class="panel teacher">
+<div style="font-size:18px;font-weight:bold">🤫 Think of your secret number from 0–30!</div>
+<button class="start" id="start">Start / Reset Game</button>
+</section>
+<section class="panel">
+<div class="instruction" id="instruction">Choose a number on the number line to make your first guess!</div>
+<div id="line" aria-label="Number line from 0 to 30"></div>
+<div class="key"><span><i class="swatch"></i> Still possible</span><span><i class="swatch cross"></i> Eliminated</span></div>
+<div id="status" aria-live="polite">Click a number to make a guess.</div>
+<div class="actions hidden" id="actions">
+<button id="greater">GREATER THAN ↑</button>
+<button id="less">LESS THAN ↓</button>
+<button id="correct">CORRECT! 🎉</button>
+</div>
+<div class="note">Crossed-out numbers stay visible so everyone can follow the clues!</div>
+</section>
+</main>
+<div id="win" class="hidden">
+<i class="fire f1"></i><i class="fire f2"></i><i class="fire f3"></i><i class="fire f4"></i>
+<div class="winbox">
+<div style="font-size:clamp(30px,6vw,55px)">🎆 🎉 ⭐ 🎉 🎆</div>
+<div class="yay">CORRECT!</div>
+<div class="big" id="answer">12</div>
+<div class="sub">YOU SQUEEZED IT! WAY TO GO!</div>
+<button class="again" id="again">Play Again!</button>
+</div>
+</div>
+<script>
+const line=document.getElementById('line'),status=document.getElementById('status'),instruction=document.getElementById('instruction'),actions=document.getElementById('actions');
+const MIN=0,MAX=30;
+let guess=null,started=false,done=false;
+const crossed=new Set();
+function draw(){
+  line.innerHTML='';
+  for(let n=MIN;n<=MAX;n++){
+    let b=document.createElement('button');
+    b.className='num'+(crossed.has(n)?' eliminated':'')+(guess===n?' selected':'');
+    b.textContent=n;
+    b.disabled=!started||done||crossed.has(n)||guess!==null;
+    b.setAttribute('aria-label','Guess '+n);
+    b.onclick=()=>pick(n);
+    line.appendChild(b);
+  }
+}
+function pick(n){
+  if(!started||done||crossed.has(n)||guess!==null)return;
+  guess=n;
+  status.textContent='Your guess is '+n+'. Choose a clue!';
+  instruction.textContent='Is the secret number greater than, less than, or equal to '+n+'?';
+  actions.classList.remove('hidden');
+  draw();
+}
+function clue(kind){
+  if(guess===null||done)return;
+  let g=guess;
+  if(kind==='greater'){
+    for(let n=MIN;n<=g;n++)crossed.add(n);
+    status.textContent=g+' is too low! The secret number is GREATER.';
+  }else{
+    for(let n=g;n<=MAX;n++)crossed.add(n);
+    status.textContent=g+' is too high! The secret number is LESS.';
+  }
+  guess=null;
+  actions.classList.add('hidden');
+  instruction.textContent='Squeeze! The possibilities are getting smaller. Choose another number.';
+  draw();
+}
+function start(){
+  guess=null;crossed.clear();done=false;started=true;
+  actions.classList.add('hidden');
+  document.getElementById('win').classList.add('hidden');
+  status.textContent='Game on! Click a number to make a guess.';
+  instruction.textContent='Choose a number on the number line to make your guess!';
+  draw();
+}
+function win(){
+  if(guess===null||done)return;
+  done=true;
+  document.getElementById('answer').textContent=guess;
+  document.getElementById('win').classList.remove('hidden');
+  actions.classList.add('hidden');
+  draw();
+}
+document.getElementById('greater').onclick=()=>clue('greater');
+document.getElementById('less').onclick=()=>clue('less');
+document.getElementById('correct').onclick=win;
+document.getElementById('start').onclick=start;
+document.getElementById('again').onclick=()=>{document.getElementById('win').classList.add('hidden');start()};
+draw();
+</script>
+</body>
+</html>
